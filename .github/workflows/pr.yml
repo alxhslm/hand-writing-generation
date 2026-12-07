@@ -38,6 +38,9 @@ jobs:
         run: |
           poetry config virtualenvs.in-project true
           poetry env use python3.11
+          poetry env info
+          .venv/bin/python -VV
+          poetry debug tags | head -5
           poetry install
 
       - name: Pytest
