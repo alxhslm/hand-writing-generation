@@ -32,11 +32,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-${{ hashFiles('poetry.lock') }}
+          key: venv-${{ runner.os }}-py3.11-${{ hashFiles('poetry.lock') }}
 
       - name: Install dependencies
         run: |
           poetry config virtualenvs.in-project true
+          poetry env use python3.11
           poetry install
 
       - name: Pytest
