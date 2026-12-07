@@ -22,11 +22,15 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
+        id: setup-python
         with:
           python-version: '3.11'
 
+      # Poetry builds project virtualenvs with `virtualenv --try-first-with`,
+      # which only honours an interpreter matching Poetry's own. Installing
+      # Poetry on the pinned Python is what actually pins the venv.
       - name: Install Poetry
-        run: pipx install poetry==2.1.3
+        run: pipx install --python "${{ steps.setup-python.outputs.python-path }}" poetry==2.1.3
 
       - name: Cache virtualenv
         uses: actions/cache@v4
@@ -37,10 +41,7 @@ jobs:
       - name: Install dependencies
         run: |
           poetry config virtualenvs.in-project true
-          poetry env use python3.11
-          poetry env info
-          .venv/bin/python -VV
-          poetry debug tags | head -5
+          poetry env use "${{ steps.setup-python.outputs.python-path }}"
           poetry install
 
       - name: Pytest
